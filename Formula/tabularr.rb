@@ -10,23 +10,29 @@
 # because launchd opens that file before anything runs and creates no folder for it, and a
 # formula cannot create one under ~/Library at install.
 #
-# A formula is not quarantined, so the server needs no Apple signature beyond the ad-hoc one
-# FrankenPHP's binary already carries.
+# The tarball's frankenphp and its server bundle, deploy/macos/server-bundle/Tabularr.app, carry
+# Tabularr's Developer ID signature, which deploy/macos/sign-app.sh --server makes on the build rig.
+# The Mac window opens only a Server that carries it, and deploy/run-app.sh runs the bundle as it
+# is. Homebrew keeps that signature byte for byte, and the test below asks codesign about both.
 class Tabularr < Formula
   desc "Library manager for movies, series, and music, used in a browser"
   homepage "https://tabularr.com"
-  url "https://github.com/tabularr/tabularr/releases/download/v0.1.0-beta/Tabularr.0.1.0.20490-beta.macos-arm64-server.tar.gz"
-  version "0.1.0.20490-beta"
-  sha256 "e3a37ce7cd0fb6e33212ae5672aa8508555eebc47f6298b7bd532dcf9b5becb8"
+  url "https://github.com/tabularr/tabularr/releases/download/v0.2.0-beta/Tabularr.0.2.0.23410-beta.macos-arm64-server.tar.gz"
+  # The formula names its version because Homebrew misreads it from the tarball's name,
+  # Tabularr.<version>.macos-arm64-server.tar.gz: it reads a beta's version with a dot after it and
+  # a release's version without its build number. brew audit accepts the line for that name.
+  version "0.2.0.23410-beta"
+  sha256 "e66b0130f9639d1e61cf7fe5904035ab59b479ee46461d7adb90a9b0aa15a457"
   license "AGPL-3.0-or-later"
 
   depends_on arch: :arm64
   depends_on "ffmpeg"
   depends_on "fswatch"
+  # The oldest macOS the server starts on, the MINIMUM_MACOS of deploy/macos/build-app.sh. brew
+  # audit wants every depends_on in the order of its name, this one included.
+  depends_on macos: :sequoia
   depends_on "media-info"
   depends_on "mkvtoolnix"
-  # The oldest macOS the server starts on, the MINIMUM_MACOS of deploy/macos/build-app.sh.
-  depends_on macos: :sequoia
 
   def install
     libexec.install Dir["*"]
@@ -60,7 +66,8 @@ class Tabularr < Formula
       TABULARR_DATA_DIR:            "#{Dir.home}/Library/Application Support/Tabularr",
       XDG_CONFIG_HOME:              "#{Dir.home}/Library/Application Support/Tabularr/.config",
       XDG_DATA_HOME:                "#{Dir.home}/Library/Application Support/Tabularr/.local/share",
-      PATH:                         "#{HOMEBREW_PREFIX}/bin:#{HOMEBREW_PREFIX}/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      PATH:                         "#{HOMEBREW_PREFIX}/bin:#{HOMEBREW_PREFIX}/sbin:" \
+                                    "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
       APP_LIFECYCLE_STAY_DOWN_EXIT: "0",
       APP_MACOS_DESKTOP:            "0",
       GOMEMLIMIT:                   "64MiB",
@@ -77,5 +84,7 @@ class Tabularr < Formula
 
   test do
     assert_match "FrankenPHP", shell_output("#{libexec}/runtime/frankenphp/frankenphp version")
+    system "codesign", "--verify", "--strict", libexec/"runtime/frankenphp/frankenphp"
+    system "codesign", "--verify", "--strict", libexec/"deploy/macos/server-bundle/Tabularr.app"
   end
 end
