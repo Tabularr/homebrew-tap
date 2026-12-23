@@ -17,12 +17,12 @@
 class Tabularr < Formula
   desc "Library manager for movies, series, and music, used in a browser"
   homepage "https://tabularr.com"
-  url "https://github.com/tabularr/tabularr/releases/download/v0.2.0-beta/Tabularr.0.2.0.23410-beta.macos-arm64-server.tar.gz"
+  url "https://github.com/tabularr/tabularr/releases/download/v0.3.0-beta/Tabularr.0.3.0.27264-beta.macos-arm64-server.tar.gz"
   # The formula names its version because Homebrew misreads it from the tarball's name,
   # Tabularr.<version>.macos-arm64-server.tar.gz: it reads a beta's version with a dot after it and
   # a release's version without its build number. brew audit accepts the line for that name.
-  version "0.2.0.23410-beta"
-  sha256 "e66b0130f9639d1e61cf7fe5904035ab59b479ee46461d7adb90a9b0aa15a457"
+  version "0.3.0.27264-beta"
+  sha256 "f963c750426c433c6f0a0d8d45c5196f145c441f602b7207cfe6b22a5c53f784"
   license "AGPL-3.0-or-later"
 
   depends_on arch: :arm64
@@ -46,9 +46,12 @@ class Tabularr < Formula
       Then open http://localhost:7676 in your browser right away, because the
       first person who opens it sets up its sign-in in Setup.
 
-      Tabularr keeps its databases, settings, and logs in
+      Tabularr keeps its databases, settings, logs, backups, and the tools it
+      downloaded in
         ~/Library/Application Support/Tabularr
-      Uninstalling leaves that folder in place.
+      Uninstalling leaves that folder in place. To delete only what Tabularr made
+      there, run this before you uninstall, because it goes with Tabularr:
+        bash #{opt_libexec}/deploy/delete-data-root.sh
     EOS
   end
 
